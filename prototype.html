@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BeeWi Mini Cooper</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:      #1976D2;
+      --primary-dark: #0D47A1;
+      --accent:       #FF6F00;
+      --bg:           #F5F5F5;
+      --surface:      #FFFFFF;
+      --text:         #212121;
+      --text-hint:    rgba(0,0,0,0.54);
+      --divider:      rgba(0,0,0,0.12);
+      --radius:       8px;
+      --shadow:       0 2px 6px rgba(0,0,0,0.18);
+    }
+
+    body {
+      font-family: 'Roboto', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── App bar ─────────────────────────────────── */
+    .app-bar {
+      background: var(--primary);
+      color: #fff;
+      padding: 0 16px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      flex-shrink: 0;
+    }
+    .app-bar .back-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+      padding: 4px 8px 4px 0;
+      display: none;
+    }
+    .app-bar h1 { font-size: 20px; font-weight: 500; }
+    .app-bar .status-dot {
+      margin-left: auto;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #4CAF50;
+      display: none;
+    }
+
+    /* ── Screens ─────────────────────────────────── */
+    .screen { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+    .screen.active { display: flex; }
+
+    /* ══════════════════════════════════════════════
+       SCREEN 1 — Device list
+    ══════════════════════════════════════════════ */
+    #screen-main { padding: 16px; gap: 8px; }
+
+    .headline { font-size: 20px; font-weight: 500; padding-bottom: 4px; }
+    .hint {
+      font-size: 14px;
+      color: var(--text-hint);
+      padding-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .device-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .device-item {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-color 0.15s, background 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .device-item:hover  { background: #E3F2FD; border-color: var(--primary); }
+    .device-item:active { background: #BBDEFB; }
+
+    .device-icon {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .device-info { flex: 1; min-width: 0; }
+    .device-name  { font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .device-addr  { font-size: 12px; color: var(--text-hint); margin-top: 2px; }
+    .device-arrow { color: var(--text-hint); font-size: 20px; }
+
+    .no-devices {
+      flex: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--text-hint);
+      font-size: 15px;
+      line-height: 1.7;
+      padding: 32px;
+    }
+
+    .btn-material {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: background 0.15s, box-shadow 0.15s;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+      margin-top: 8px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-material:hover  { background: #1565C0; }
+    .btn-material:active { background: #0D47A1; box-shadow: none; }
+
+    /* ══════════════════════════════════════════════
+       SCREEN 2 — Connecting overlay
+    ══════════════════════════════════════════════ */
+    #screen-connecting {
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      background: var(--bg);
+    }
+
+    .spinner {
+      width: 64px; height: 64px;
+      border: 5px solid var(--divider);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .connecting-text { font-size: 16px; color: var(--text-hint); }
+
+    /* ══════════════════════════════════════════════
+       SCREEN 3 — D-pad
+    ══════════════════════════════════════════════ */
+    #screen-control {
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 24px;
+      background: var(--bg);
+      user-select: none;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: 112px 112px 112px;
+      grid-template-rows:    112px 112px 112px;
+      gap: 8px;
+    }
+
+    .dpad-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 40px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: background 0.1s, box-shadow 0.1s, transform 0.1s;
+      display: flex; align-items: center; justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: none;
+    }
+    .dpad-btn:hover  { background: #1565C0; }
+    .dpad-btn.pressed {
+      background: var(--accent) !important;
+      box-shadow: none;
+      transform: scale(0.94);
+    }
+
+    /* grid positions */
+    #btn-forward { grid-column: 2; grid-row: 1; }
+    #btn-left    { grid-column: 1; grid-row: 2; }
+    #btn-right   { grid-column: 3; grid-row: 2; }
+    #btn-back    { grid-column: 2; grid-row: 3; }
+    /* centre cell (2,2) is intentionally empty */
+
+    .log-panel {
+      margin-top: 28px;
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .log-header {
+      background: var(--primary-dark);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 6px 12px;
+    }
+    .log-body {
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #388E3C;
+      padding: 8px 12px;
+      height: 80px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column-reverse;
+    }
+    .log-entry { line-height: 1.6; }
+    .log-entry.stop { color: var(--text-hint); }
+
+    /* ── Responsive: wider screens show phone frame ── */
+    @media (min-width: 480px) {
+      body {
+        background: #90A4AE;
+        align-items: center;
+        justify-content: center;
+      }
+      body > * {
+        width: 390px;
+        max-height: 780px;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.45);
+      }
+      body::before {
+        content: 'BeeWi Mini Cooper — Prototipo HTML';
+        position: fixed; top: 12px; left: 0; right: 0;
+        text-align: center;
+        color: rgba(255,255,255,0.7);
+        font-size: 13px;
+        letter-spacing: 0.5px;
+        pointer-events: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Wrapper (phone frame on desktop) ─────────────── -->
+<div id="app">
+
+  <!-- App bar -->
+  <div class="app-bar" id="app-bar">
+    <button class="back-btn" id="back-btn" aria-label="Volver">&#8592;</button>
+    <h1 id="app-bar-title">BeeWi Mini Cooper</h1>
+    <span class="status-dot" id="status-dot" title="Conectado"></span>
+  </div>
+
+  <!-- SCREEN 1: Device picker -->
+  <div class="screen active" id="screen-main">
+    <p class="headline">Seleccionar dispositivo</p>
+    <p class="hint">Empareja el coche BeeWi Mini Cooper en los ajustes Bluetooth del sistema antes de continuar.</p>
+
+    <div class="device-list" id="device-list">
+      <!-- populated by JS -->
+    </div>
+
+    <div class="no-devices" id="no-devices">
+      No hay dispositivos Bluetooth emparejados.<br><br>
+      Ve a Ajustes → Bluetooth y empareja el coche primero.
+    </div>
+
+    <button class="btn-material" id="btn-refresh">Actualizar lista</button>
+  </div>
+
+  <!-- SCREEN 2: Connecting -->
+  <div class="screen" id="screen-connecting">
+    <div class="spinner"></div>
+    <p class="connecting-text">Conectando…</p>
+  </div>
+
+  <!-- SCREEN 3: D-pad -->
+  <div class="screen" id="screen-control">
+    <div class="dpad">
+      <button class="dpad-btn" id="btn-forward">▲</button>
+      <button class="dpad-btn" id="btn-left">◄</button>
+      <button class="dpad-btn" id="btn-right">►</button>
+      <button class="dpad-btn" id="btn-back">▼</button>
+    </div>
+
+    <div class="log-panel">
+      <div class="log-header">Comandos enviados</div>
+      <div class="log-body" id="log-body"></div>
+    </div>
+  </div>
+
+</div><!-- /#app -->
+
+<script>
+  // ── Fake paired devices ────────────────────────────────────────
+  const FAKE_DEVICES = [
+    { name: 'BeeWi BBZ201',          addr: 'AA:BB:CC:11:22:33' },
+    { name: 'Mini Cooper S BeeWi',   addr: 'AA:BB:CC:44:55:66' },
+    { name: 'Dispositivo desconocido', addr: 'FF:EE:DD:00:11:22' },
+  ];
+
+  // ── Command byte map (for the log) ─────────────────────────────
+  const CMD = {
+    FORWARD:      { byte: '0x01', label: 'ADELANTE' },
+    FORWARD_STOP: { byte: '0x00', label: 'STOP_ADELANTE' },
+    BACK:         { byte: '0x02', label: 'ATRÁS' },
+    BACK_STOP:    { byte: '0x00', label: 'STOP_ATRÁS' },
+    LEFT:         { byte: '0x05', label: 'IZQUIERDA' },
+    LEFT_STOP:    { byte: '0x04', label: 'STOP_IZQUIERDA' },
+    RIGHT:        { byte: '0x07', label: 'DERECHA' },
+    RIGHT_STOP:   { byte: '0x06', label: 'STOP_DERECHA' },
+  };
+
+  // ── State ──────────────────────────────────────────────────────
+  let currentScreen = 'main';
+  let selectedDevice = null;
+
+  // ── Helpers ────────────────────────────────────────────────────
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + id).classList.add('active');
+    currentScreen = id;
+  }
+
+  function setAppBar({ title, showBack, showDot }) {
+    document.getElementById('app-bar-title').textContent = title;
+    document.getElementById('back-btn').style.display  = showBack ? 'block' : 'none';
+    document.getElementById('status-dot').style.display = showDot ? 'block' : 'none';
+  }
+
+  // ── Device list ────────────────────────────────────────────────
+  function renderDevices(devices) {
+    const list = document.getElementById('device-list');
+    const none = document.getElementById('no-devices');
+    list.innerHTML = '';
+
+    if (devices.length === 0) {
+      list.style.display = 'none';
+      none.style.display = 'flex';
+      return;
+    }
+
+    list.style.display = 'flex';
+    none.style.display = 'none';
+
+    devices.forEach(dev => {
+      const item = document.createElement('div');
+      item.className = 'device-item';
+      item.innerHTML = `
+        <div class="device-icon">&#x1F4F1;</div>
+        <div class="device-info">
+          <div class="device-name">${dev.name}</div>
+          <div class="device-addr">${dev.addr}</div>
+        </div>
+        <span class="device-arrow">&#8250;</span>`;
+      item.addEventListener('click', () => connectTo(dev));
+      item.addEventListener('touchend', e => { e.preventDefault(); connectTo(dev); });
+      list.appendChild(item);
+    });
+  }
+
+  // ── Connection flow ────────────────────────────────────────────
+  function connectTo(dev) {
+    selectedDevice = dev;
+    setAppBar({ title: dev.name, showBack: false, showDot: false });
+    showScreen('connecting');
+
+    // Simulate 1.5 s connection delay
+    setTimeout(() => {
+      setAppBar({ title: dev.name, showBack: true, showDot: true });
+      showScreen('control');
+      addLog('INIT', '0xFF 0xFF', false);
+    }, 1500);
+  }
+
+  // ── D-pad log ──────────────────────────────────────────────────
+  function addLog(label, byte, isStop) {
+    const body = document.getElementById('log-body');
+    const entry = document.createElement('div');
+    entry.className = 'log-entry' + (isStop ? ' stop' : '');
+    const ts = new Date().toLocaleTimeString('es', { hour12: false });
+    entry.textContent = `[${ts}]  ${byte.padEnd(6)}  ${label}`;
+    body.prepend(entry);
+
+    // keep last 30 entries
+    while (body.children.length > 30) body.removeChild(body.lastChild);
+  }
+
+  // ── D-pad button wiring ────────────────────────────────────────
+  function wireDpadBtn(id, cmdDown, cmdUp) {
+    const btn = document.getElementById(id);
+
+    function onDown(e) {
+      e.preventDefault();
+      btn.classList.add('pressed');
+      addLog(cmdDown.label, cmdDown.byte, false);
+    }
+    function onUp(e) {
+      e.preventDefault();
+      btn.classList.remove('pressed');
+      addLog(cmdUp.label, cmdUp.byte, true);
+    }
+
+    btn.addEventListener('mousedown',  onDown);
+    btn.addEventListener('mouseup',    onUp);
+    btn.addEventListener('mouseleave', onUp);
+    btn.addEventListener('touchstart', onDown, { passive: false });
+    btn.addEventListener('touchend',   onUp,   { passive: false });
+    btn.addEventListener('touchcancel',onUp,   { passive: false });
+  }
+
+  wireDpadBtn('btn-forward', CMD.FORWARD,  CMD.FORWARD_STOP);
+  wireDpadBtn('btn-back',    CMD.BACK,     CMD.BACK_STOP);
+  wireDpadBtn('btn-left',    CMD.LEFT,     CMD.LEFT_STOP);
+  wireDpadBtn('btn-right',   CMD.RIGHT,    CMD.RIGHT_STOP);
+
+  // ── Keyboard support (bonus) ───────────────────────────────────
+  const KEY_MAP = {
+    ArrowUp:    ['btn-forward', CMD.FORWARD,  CMD.FORWARD_STOP],
+    ArrowDown:  ['btn-back',    CMD.BACK,     CMD.BACK_STOP],
+    ArrowLeft:  ['btn-left',    CMD.LEFT,     CMD.LEFT_STOP],
+    ArrowRight: ['btn-right',   CMD.RIGHT,    CMD.RIGHT_STOP],
+  };
+  const keysHeld = new Set();
+
+  document.addEventListener('keydown', e => {
+    if (currentScreen !== 'control') return;
+    const entry = KEY_MAP[e.key];
+    if (!entry || keysHeld.has(e.key)) return;
+    keysHeld.add(e.key);
+    const [id, down] = entry;
+    document.getElementById(id).classList.add('pressed');
+    addLog(down.label, down.byte, false);
+  });
+  document.addEventListener('keyup', e => {
+    if (!keysHeld.has(e.key)) return;
+    keysHeld.delete(e.key);
+    const entry = KEY_MAP[e.key];
+    if (!entry) return;
+    const [id, , up] = entry;
+    document.getElementById(id).classList.remove('pressed');
+    addLog(up.label, up.byte, true);
+  });
+
+  // ── Back button ────────────────────────────────────────────────
+  document.getElementById('back-btn').addEventListener('click', () => {
+    setAppBar({ title: 'BeeWi Mini Cooper', showBack: false, showDot: false });
+    showScreen('main');
+  });
+
+  // ── Refresh ────────────────────────────────────────────────────
+  document.getElementById('btn-refresh').addEventListener('click', () => {
+    const list = document.getElementById('device-list');
+    list.style.opacity = '0.4';
+    setTimeout(() => {
+      list.style.opacity = '1';
+      renderDevices(FAKE_DEVICES);
+    }, 600);
+  });
+
+  // ── Init ───────────────────────────────────────────────────────
+  renderDevices(FAKE_DEVICES);
+</script>
+</body>
+</html>
