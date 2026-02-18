@@ -4,64 +4,108 @@ This file provides guidance for AI assistants (Claude and others) working in the
 
 ## Repository Overview
 
-**Name:** prueba1
+**Name:** BeeWi Mini Cooper Android Controller
 **Owner:** cepeche
 **License:** MIT
-**Created:** 2014
+**Language:** Kotlin (Android)
+**Min SDK:** 26 (Android 8.0) · **Target SDK:** 34 (Android 14)
 
-This is a minimal repository currently containing only a `LICENSE` and a stub `README.md`. It has a single commit and no application code yet. This document captures the current state and establishes conventions for future development.
+An Android 14 app that controls a **BeeWi BBZ201 Mini Cooper S** Bluetooth toy car over Classic Bluetooth SPP. The manufacturer's official app is no longer available.
 
-## Current Repository Structure
+## Repository Structure
 
 ```
 prueba1/
-├── LICENSE       # MIT License (copyright cepeche, 2014)
-├── README.md     # Project title stub ("prueba1")
-└── CLAUDE.md     # This file
+├── app/
+│   ├── build.gradle.kts
+│   ├── proguard-rules.pro
+│   └── src/main/
+│       ├── AndroidManifest.xml
+│       ├── java/com/cepeche/prueba1/
+│       │   ├── ControlCommand.kt          # SPP byte protocol enum
+│       │   ├── BeeWiBluetoothService.kt   # RFCOMM connect / send / disconnect
+│       │   ├── MainActivity.kt            # Paired-device picker + permissions
+│       │   └── ControlActivity.kt         # D-pad control UI
+│       └── res/
+│           ├── layout/
+│           │   ├── activity_main.xml
+│           │   ├── activity_control.xml
+│           │   └── item_device.xml
+│           └── values/
+│               ├── strings.xml
+│               ├── colors.xml
+│               └── themes.xml
+├── build.gradle.kts                       # Root build file (plugin versions)
+├── settings.gradle.kts                    # Module config, repo declarations
+├── gradle/wrapper/gradle-wrapper.properties
+├── CLAUDE.md                              # This file
+├── README.md
+└── LICENSE                                # MIT
 ```
+
+## Bluetooth Protocol
+
+| Item | Value |
+|------|-------|
+| Type | Classic Bluetooth 2.0+EDR |
+| Profile | SPP (Serial Port Profile) |
+| UUID | `00001101-0000-1000-8000-00805F9B34FB` |
+| Init | `[0xFF, 0xFF]` immediately after connect, then 200 ms delay |
+| Commands | Single bytes 0x00–0x07 (see `ControlCommand.kt`) |
+| Concurrency | Max 2 commands active simultaneously |
+
+Protocol source: reverse-engineered from [jimmckeeth/BeeMiniCtrl](https://github.com/jimmckeeth/BeeMiniCtrl).
 
 ## Development Workflow
 
+### Build & Run
+
+- **IDE:** Android Studio (Hedgehog 2023.1.1+ recommended)
+- **Build:** `./gradlew assembleDebug`
+- **Install:** `./gradlew installDebug` (physical device required — BT not available in emulator)
+- **Tests:** `./gradlew test` (unit) · `./gradlew connectedAndroidTest` (instrumented)
+
 ### Branches
 
-- `master` — the main stable branch
-- Feature branches should be created from `master` using a descriptive name, e.g., `feature/add-authentication` or `fix/login-bug`
+- `master` — stable, PR-reviewed only
+- Feature branches: `feature/<description>` or `fix/<description>`
 
 ### Git Conventions
 
-- Write clear, imperative commit messages (e.g., `Add user authentication`, `Fix login redirect bug`)
-- Keep commits focused and atomic — one logical change per commit
-- Do not commit generated files, build artifacts, or secrets
-- Always push to the designated feature branch; never push directly to `master` without a pull request review
+- Imperative commit messages: `Add joystick UI`, `Fix reconnect on resume`
+- One logical change per commit
+- Never commit `local.properties`, build output, or APKs (covered by `.gitignore`)
 
 ### Making Changes
 
-1. Ensure you are on the correct branch before making any changes
-2. Read existing files before modifying them
+1. Always be on the correct branch before editing
+2. Read files before modifying them
 3. Prefer editing existing files over creating new ones
-4. Delete unused code rather than commenting it out or leaving dead stubs
+4. Delete dead code rather than commenting it out
 
-## Code Conventions (to be established as the project grows)
+## Code Conventions
 
-Since the repository has no application code yet, the following are placeholder guidelines to fill in as the project takes shape:
-
-- **Language / Framework:** To be determined
-- **Formatting:** Follow the language's standard formatter (e.g., Prettier for JS/TS, Black for Python, gofmt for Go)
-- **Testing:** Add tests alongside new features; all tests must pass before merging
-- **Linting:** Address all linter warnings before committing
-- **Dependencies:** Document new runtime dependencies in the appropriate manifest file (e.g., `package.json`, `requirements.txt`, `go.mod`)
+- **Language:** Kotlin — follow [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html)
+- **Formatting:** ktlint (run `./gradlew ktlintCheck` once configured)
+- **Architecture:** Thin activities + service class; migrate to ViewModel/Flow for more complex state
+- **Bluetooth calls** must run on a background thread (`Dispatchers.IO` / coroutines)
+- **Runtime permissions:** handle `BLUETOOTH_CONNECT` + `BLUETOOTH_SCAN` for API 31+; check `Build.VERSION.SDK_INT` before calling permission-guarded APIs
+- **View Binding** is enabled — use `ActivityXxxBinding`, never `findViewById`
+- **No hardcoded MAC addresses** — the device picker in `MainActivity` populates from the system's paired-device list
 
 ## What AI Assistants Should Know
 
-- This repo is in an early/empty state — treat any structural decisions as foundational and document them here as they are made
-- Do not assume a tech stack; check for manifest files (`package.json`, `Cargo.toml`, `pyproject.toml`, etc.) before making language-specific assumptions
-- The README is currently a stub — update it alongside any meaningful change to the project
-- MIT License applies to all code added to this repository
+- The app uses **Classic Bluetooth** (RFCOMM/SPP), **not** BLE — do not use `BluetoothGatt` or BLE APIs
+- Commands are **fire-and-forget single bytes**; there is no response to read from the car
+- The `BeeWiBluetoothService` class owns the socket lifecycle; activities interact with it via coroutine wrappers
+- `ControlActivity` uses `MotionEvent.ACTION_DOWN` / `ACTION_UP` pairs to send move + stop commands; this must be preserved
+- Strings are in Spanish (the project owner's language) — keep user-facing strings in `strings.xml`, in Spanish unless asked otherwise
+- MIT License applies to all added code
 
 ## Updating This File
 
 Keep `CLAUDE.md` up to date whenever:
-- A new tech stack, framework, or major dependency is introduced
-- Build, test, or lint commands are established
-- Project structure changes significantly
-- New conventions or workflows are adopted
+- New Kotlin/Android dependencies are added to `app/build.gradle.kts`
+- Build, lint, or test commands change
+- A new major class or architectural pattern is introduced
+- The Bluetooth protocol understanding improves (e.g. speed control, lights discovered)

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BeeWi Mini Cooper</string>
+
+    <!-- MainActivity -->
+    <string name="select_device_title">Seleccionar dispositivo</string>
+    <string name="select_device_hint">Empareja el coche BeeWi Mini Cooper en los ajustes Bluetooth del sistema antes de continuar.</string>
+    <string name="no_paired_devices">No hay dispositivos Bluetooth emparejados.\n\nVe a Ajustes → Bluetooth y empareja el coche primero.</string>
+    <string name="refresh">Actualizar lista</string>
+    <string name="unknown_device">Dispositivo desconocido</string>
+
+    <!-- Permissions / Bluetooth errors -->
+    <string name="bluetooth_required">Se necesita activar Bluetooth para usar esta aplicación.</string>
+    <string name="bluetooth_not_supported">Este dispositivo no soporta Bluetooth.</string>
+    <string name="bluetooth_permission_required">Se requieren permisos de Bluetooth para continuar.</string>
+
+    <!-- ControlActivity -->
+    <string name="connecting">Conectando…</string>
+    <string name="connection_failed">No se pudo conectar. Comprueba que el coche está encendido y en rango.</string>
+    <string name="device_not_found">Dispositivo no encontrado.</string>
+
+    <!-- D-pad button labels (Unicode arrows) -->
+    <string name="btn_forward">▲</string>
+    <string name="btn_back">▼</string>
+    <string name="btn_left">◄</string>
+    <string name="btn_right">►</string>
+</resources>

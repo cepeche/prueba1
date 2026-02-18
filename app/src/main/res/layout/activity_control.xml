@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- ── Connecting overlay ─────────────────────────────────────── -->
+    <LinearLayout
+        android:id="@+id/layoutConnecting"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:layout_width="64dp"
+            android:layout_height="64dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/connecting"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:layout_marginTop="16dp" />
+
+    </LinearLayout>
+
+    <!-- ── D-pad controls ─────────────────────────────────────────── -->
+    <LinearLayout
+        android:id="@+id/layoutControls"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <!-- Forward -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonForward"
+            android:layout_width="128dp"
+            android:layout_height="128dp"
+            android:text="@string/btn_forward"
+            android:textSize="36sp"
+            android:layout_gravity="center_horizontal" />
+
+        <!-- Left · [gap] · Right -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonLeft"
+                android:layout_width="128dp"
+                android:layout_height="128dp"
+                android:text="@string/btn_left"
+                android:textSize="36sp" />
+
+            <Space
+                android:layout_width="128dp"
+                android:layout_height="128dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonRight"
+                android:layout_width="128dp"
+                android:layout_height="128dp"
+                android:text="@string/btn_right"
+                android:textSize="36sp" />
+
+        </LinearLayout>
+
+        <!-- Back -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonBack"
+            android:layout_width="128dp"
+            android:layout_height="128dp"
+            android:text="@string/btn_back"
+            android:textSize="36sp"
+            android:layout_gravity="center_horizontal" />
+
+    </LinearLayout>
+
+</FrameLayout>
